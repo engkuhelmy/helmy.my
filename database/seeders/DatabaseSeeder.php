@@ -1,0 +1,320 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Collaboration;
+use App\Models\HeroSlide;
+use App\Models\Project;
+use App\Models\Service;
+use App\Models\SiteSetting;
+use App\Models\Stat;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        // Admin CMS user (credentials come from .env — never hardcode them in a public repo)
+        $adminEmail = env('ADMIN_EMAIL', 'admin@helmy.my');
+        $adminPassword = env('ADMIN_PASSWORD');
+        if (empty($adminPassword)) {
+            $adminPassword = Str::random(16);
+            $this->command?->warn("ADMIN_PASSWORD tidak ditetapkan dalam .env. Kata laluan admin sementara: {$adminPassword}");
+        }
+
+        User::updateOrCreate(
+            ['email' => $adminEmail],
+            [
+                'name' => 'Engku Helmy',
+                'password' => Hash::make($adminPassword),
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Site Settings
+        $settings = [
+            // Theme & Visuals
+            ['key' => 'theme_preset', 'value' => 'obsidian', 'group' => 'design'], // obsidian | crimson | graphite
+            ['key' => 'portrait_grayscale', 'value' => '1', 'group' => 'design'],
+            ['key' => 'monogram', 'value' => 'EH', 'group' => 'hero'],
+
+            // Hero & Identity
+            ['key' => 'display_name', 'value' => 'Engku Helmy', 'group' => 'hero'],
+            ['key' => 'full_name', 'value' => 'Engku Anwar Hilmi', 'group' => 'hero'],
+            ['key' => 'nickname', 'value' => 'Pak Engku', 'group' => 'hero'],
+            ['key' => 'eyebrow', 'value' => 'Kuala Lumpur, Malaysia · Pengasas EA Group Company', 'group' => 'hero'],
+            ['key' => 'tagline', 'value' => 'AI Trainer, Digital Marketing Mentor & Tech Builder', 'group' => 'hero'],
+            ['key' => 'hero_summary', 'value' => 'Membantu usahawan, pencipta kandungan, dan organisasi menguasai pemasaran digital berasaskan data, e-dagang, dan automasi AI.', 'group' => 'hero'],
+            ['key' => 'hero_cta_primary', 'value' => 'Hubungi Saya', 'group' => 'hero'],
+            ['key' => 'hero_cta_secondary', 'value' => 'Lihat Portfolio', 'group' => 'hero'],
+            ['key' => 'hero_portrait', 'value' => '/images/portrait-helmy.jpg', 'group' => 'media'],
+            ['key' => 'about_portrait', 'value' => '/images/portrait-helmy.jpg', 'group' => 'media'],
+            ['key' => 'career_portrait', 'value' => '/images/portrait-helmy.jpg', 'group' => 'media'],
+            ['key' => 'signature_text', 'value' => 'Engku Helmy', 'group' => 'about'],
+
+            // About Section
+            ['key' => 'about_heading', 'value' => 'TENTANG ENGKU HELMY', 'group' => 'about'],
+            ['key' => 'about_p1', 'value' => 'Berasal dari Kuala Terengganu, Terengganu dan kini menetap di Kuala Lumpur / Lembah Klang. Bekas pelajar Perakaunan & Kewangan Islam, Universiti Malaya (UM).', 'group' => 'about'],
+            ['key' => 'about_p2', 'value' => 'Pengasas EA Group Company yang merangkumi servis pemasaran digital, e-dagang (e-commerce), teknologi awan (Cloud), pendidikan, makanan, serta produk medikal.', 'group' => 'about'],
+            ['key' => 'about_p3', 'value' => 'Pendekatan Kerja: Strategi pemasaran berasaskan data dan bacaan pattern untuk menilai keberkesanan kempen serta menghasilkan pulangan (ROI) yang pantas mengikut industri klien.', 'group' => 'about'],
+            ['key' => 'skills_csv', 'value' => 'AI Automation, Digital Marketing, E-Commerce, Data-Driven ROI, No-Code & Web Dev, Live Commerce, Event Management, Curriculum Design', 'group' => 'about'],
+
+            // Career / Expertise Section
+            ['key' => 'pull_quote', 'value' => 'DATA, PATTERN & AI — BINA IMPAK & ROI PANTAS.', 'group' => 'career'],
+            ['key' => 'career_heading', 'value' => 'KEPAKARAN & PERANAN', 'group' => 'career'],
+            ['key' => 'career_timeline', 'value' => '2015 — 2026', 'group' => 'career'],
+
+            // Projects & Collab Section Headings
+            ['key' => 'projects_heading', 'value' => 'EKOSISTEM & PROJEK UTAMA', 'group' => 'projects'],
+            ['key' => 'projects_subtitle', 'value' => 'Inisiatif teknologi, platform digital, komuniti AI, dan perniagaan aktif di bawah ekosistem EA Group.', 'group' => 'projects'],
+            ['key' => 'collab_heading', 'value' => 'KOLABORASI JENAMA & AGENSI', 'group' => 'collaborations'],
+            ['key' => 'collab_subtitle', 'value' => 'Dipercayai oleh jenama antarabangsa, korporat serantau, kementerian, dan agensi kerajaan Malaysia.', 'group' => 'collaborations'],
+
+            // Contact & Socials
+            ['key' => 'contact_heading', 'value' => 'JEMPUTAN & KOLABORASI', 'group' => 'contact'],
+            ['key' => 'contact_subtitle', 'value' => 'Tersedia untuk jemputan bengkel AI, latihan korporat, konsultansi pemasaran digital berasaskan data, dan kolaborasi strategik.', 'group' => 'contact'],
+            ['key' => 'github_url', 'value' => 'https://github.com/engkuhelmy', 'group' => 'contact'],
+            ['key' => 'tiktok_url', 'value' => 'https://tiktok.com/@engkuhelmy', 'group' => 'contact'],
+            ['key' => 'linkedin_url', 'value' => 'https://linkedin.com/in/engkuhelmy', 'group' => 'contact'],
+            ['key' => 'whatsapp_url', 'value' => 'https://wa.me/60123456789?text=Assalamualaikum%20Engku%20Helmy%2C%20saya%20ingin%20berhubung%20mengenai%20kolaborasi%20atau%20jemputan.', 'group' => 'contact'],
+            ['key' => 'email', 'value' => 'hello@helmy.my', 'group' => 'contact'],
+            ['key' => 'cv_url', 'value' => '', 'group' => 'contact'],
+            ['key' => 'footer_copyright', 'value' => '© Engku Helmy. All rights reserved.', 'group' => 'contact'],
+
+            // SEO
+            ['key' => 'seo_title', 'value' => 'Engku Helmy (Pak Engku) — AI Trainer, Digital Marketing Mentor & Tech Builder', 'group' => 'seo'],
+            ['key' => 'seo_description', 'value' => 'Profil rasmi Engku Helmy (Engku Anwar Hilmi), Pengasas EA Group Company. AI Trainer, Digital Marketing Mentor & Tech Builder membantu usahawan dan organisasi menguasai pemasaran berasaskan data, e-dagang dan automasi AI.', 'group' => 'seo'],
+            ['key' => 'seo_keywords', 'value' => 'Engku Helmy, Pak Engku, Engku Anwar Hilmi, AI Trainer Malaysia, Digital Marketing Mentor, EA Group Company, KelasAI.my, Filemai.my, KerjaAI.my', 'group' => 'seo'],
+        ];
+
+        foreach ($settings as $item) {
+            SiteSetting::updateOrCreate(['key' => $item['key']], $item);
+        }
+        SiteSetting::clearCache();
+
+        // Hero Slides (01 — 05 editorial carousel matching reference design)
+        if (HeroSlide::count() === 0) {
+            $slides = [
+                [
+                    'quote' => 'AI Trainer, Digital Marketing Mentor & Tech Builder.',
+                    'description' => 'Membantu usahawan, pencipta kandungan, dan organisasi menguasai pemasaran digital berasaskan data, e-dagang, dan automasi AI.',
+                    'link_label' => 'Tentang Saya',
+                    'link_url' => '#tentang',
+                    'sort_order' => 1,
+                ],
+                [
+                    'quote' => 'Strategi berasaskan data & bacaan pattern untuk ROI pantas.',
+                    'description' => 'Pengasas EA Group Company merangkumi pemasaran digital, e-dagang, Cloud, pendidikan, F&B, dan produk medikal.',
+                    'link_label' => 'Lihat Kepakaran',
+                    'link_url' => '#kepakaran',
+                    'sort_order' => 2,
+                ],
+                [
+                    'quote' => 'Membina ekosistem AI & platform digital tempatan.',
+                    'description' => 'Penggerak KelasAI.my, Filemai.my, KerjaAI.my, EA Clouds Technology, EA Academy & Training serta Karya Tech.',
+                    'link_label' => 'Lihat Ekosistem',
+                    'link_url' => '#projek',
+                    'sort_order' => 3,
+                ],
+                [
+                    'quote' => '2,000+ tip pemasaran percuma dikongsi sejak MCO.',
+                    'description' => 'Master Trainer & Fasilitator Bengkel AI & Web bersama MDEC, MARA, kementerian, dan komuniti usahawan Malaysia.',
+                    'link_label' => 'Lihat Kolaborasi',
+                    'link_url' => '#kolaborasi',
+                    'sort_order' => 4,
+                ],
+                [
+                    'quote' => 'Pak Engku AI — Berita AI Hari Ini & Live Commerce.',
+                    'description' => 'Pengarah Konvensyen HIPS di ASWARA KL (2024 & 2025) bersama TikTok Shop Malaysia & Maybank.',
+                    'link_label' => 'Hubungi Saya',
+                    'link_url' => '#hubungi',
+                    'sort_order' => 5,
+                ],
+            ];
+            foreach ($slides as $slide) {
+                HeroSlide::create($slide);
+            }
+        }
+
+        // Stats (4 Bento Cards)
+        if (Stat::count() === 0) {
+            $stats = [
+                [
+                    'value' => '10+ Tahun',
+                    'label' => 'Pemasaran Digital & E-Dagang',
+                    'detail' => 'Strategi kempen berasaskan data & prestasi ROI merentas pelbagai industri.',
+                    'icon' => 'trending-up',
+                    'sort_order' => 1,
+                ],
+                [
+                    'value' => '5+ Tahun',
+                    'label' => 'Pengalaman Antarabangsa',
+                    'detail' => 'Pendedahan industri serantau di Brisbane, Australia & Singapura.',
+                    'icon' => 'globe',
+                    'sort_order' => 2,
+                ],
+                [
+                    'value' => '2,000+',
+                    'label' => 'Tip Pemasaran Percuma',
+                    'detail' => 'Dikongsi menerusi sesi Zoom & Google Meet bersama komuniti sejak MCO.',
+                    'icon' => 'sparkles',
+                    'sort_order' => 3,
+                ],
+                [
+                    'value' => 'MDEC / MARA',
+                    'label' => 'Master Trainer & Fasilitator',
+                    'detail' => 'Mengendalikan bengkel praktikal AI, pembangunan web & pemasaran digital.',
+                    'icon' => 'award',
+                    'sort_order' => 4,
+                ],
+            ];
+            foreach ($stats as $stat) {
+                Stat::create($stat);
+            }
+        }
+
+        // Services & Roles
+        if (Service::count() === 0) {
+            $services = [
+                [
+                    'title' => 'Jurulatih AI & Pereka Kurikulum',
+                    'description' => 'Mengendalikan bengkel praktikal no-code web/app development (Gemini, Google AI Studio), automasi AI, dan penerbitan podcast belia.',
+                    'icon' => 'cpu',
+                    'tags' => 'Gemini, Google AI Studio, No-Code, Automasi AI, Podcast Belia',
+                    'sort_order' => 1,
+                ],
+                [
+                    'title' => 'Pembangun Web & Platform Digital',
+                    'description' => 'Membangunkan aplikasi web dan platform digital berskala menggunakan Laravel, MariaDB, SQLite3, HTML5/CSS3/JS, Firebase & GitHub Pages.',
+                    'icon' => 'code-2',
+                    'tags' => 'Laravel, MariaDB, SQLite3, HTML5/CSS3/JS, Firebase, GitHub Pages',
+                    'sort_order' => 2,
+                ],
+                [
+                    'title' => 'Pencipta Kandungan & Pemasaran',
+                    'description' => 'Hos dan penyelaras live-stream TikTok & Shopee Live, penghasilan UGC/PGC, pengurusan Meta Ads, serta persona kreatif Pak Engku AI (Berita AI Hari Ini).',
+                    'icon' => 'video',
+                    'tags' => 'TikTok Live, Shopee Live, UGC/PGC, Meta Ads, Pak Engku AI',
+                    'sort_order' => 3,
+                ],
+                [
+                    'title' => 'Pengurusan Acara & Konvensyen',
+                    'description' => 'Pengurus Projek & Pengarah Konvensyen Himpunan Penulis Swaterbit (HIPS) di ASWARA KL (2024 & 2025) bersama TikTok Shop Malaysia & Maybank.',
+                    'icon' => 'calendar-check',
+                    'tags' => 'HIPS ASWARA KL, TikTok Shop Malaysia, Maybank, Event Direction',
+                    'sort_order' => 4,
+                ],
+            ];
+            foreach ($services as $service) {
+                Service::create($service);
+            }
+        }
+
+        // Projects / Ventures
+        if (Project::count() === 0) {
+            $projects = [
+                [
+                    'name' => 'KelasAI.my',
+                    'category' => 'EdTech & Komuniti AI',
+                    'status' => 'Live',
+                    'description' => 'Portal pembelajaran dan komuniti AI Malaysia yang dilengkapi ekosistem profil pengguna serta laluan pembelajaran praktikal.',
+                    'url' => 'https://kelasai.my',
+                    'icon' => 'graduation-cap',
+                    'sort_order' => 1,
+                ],
+                [
+                    'name' => 'Filemai.my',
+                    'category' => 'Media & Penstriman',
+                    'status' => 'Live',
+                    'description' => 'Platform penstriman mikro-drama & filem pendek menegak yang dibina bersama ekosistem Creator Studio untuk pembikin kandungan.',
+                    'url' => 'https://filemai.my',
+                    'icon' => 'clapperboard',
+                    'sort_order' => 2,
+                ],
+                [
+                    'name' => 'KerjaAI.my',
+                    'category' => 'Kerjaya & Produktiviti AI',
+                    'status' => 'Active',
+                    'description' => 'Inisiatif ekosistem kerja, bakat digital, dan peluang kerjaya berasaskan teknologi AI untuk pasaran tempatan dan serantau.',
+                    'url' => 'https://kerjaai.my',
+                    'icon' => 'briefcase',
+                    'sort_order' => 3,
+                ],
+                [
+                    'name' => 'EA Clouds Technology',
+                    'category' => 'Teknologi Awan & Infrastruktur',
+                    'status' => 'Active',
+                    'description' => 'Penyelesaian teknologi awan (Cloud), automasi sistem, dan infrastruktur digital berskala di bawah EA Group Company.',
+                    'url' => null,
+                    'icon' => 'cloud',
+                    'sort_order' => 4,
+                ],
+                [
+                    'name' => 'EA Academy & Training · Karya Tech',
+                    'category' => 'Latihan & Komuniti Tech',
+                    'status' => 'Active',
+                    'description' => 'Inisiatif latihan korporat, pembangunan kurikulum AI, pemerkasaan pencipta digital, dan komuniti teknologi tempatan.',
+                    'url' => null,
+                    'icon' => 'layers',
+                    'sort_order' => 5,
+                ],
+                [
+                    'name' => 'Ikan Bakar Sedap Nombor Satu Kuantan',
+                    'category' => 'F&B · Hospitaliti',
+                    'status' => 'Live',
+                    'description' => 'Perniagaan F&B ikonik tepi sungai di Kuantan, Pahang yang menggabungkan pengalaman gastronomi tempatan dengan pemasaran digital moden.',
+                    'url' => null,
+                    'icon' => 'utensils',
+                    'sort_order' => 6,
+                ],
+            ];
+            foreach ($projects as $project) {
+                Project::create($project);
+            }
+        }
+
+        // Collaborations
+        if (Collaboration::count() === 0) {
+            $corporates = [
+                ['name' => 'Google Malaysia', 'subtitle' => 'Tech Partner'],
+                ['name' => 'Google Asia Pacific (APEC)', 'subtitle' => 'Regional'],
+                ['name' => 'Facebook Malaysia', 'subtitle' => 'Digital Ecosystem'],
+                ['name' => 'Shopee Malaysia', 'subtitle' => 'E-Commerce'],
+                ['name' => 'Mudah.my', 'subtitle' => 'Marketplace'],
+                ['name' => 'Rocket Internet', 'subtitle' => 'Germany'],
+                ['name' => 'iTrain Asia Sdn Bhd', 'subtitle' => 'Tech Training'],
+                ['name' => 'Besedo Sdn Bhd', 'subtitle' => 'Malta & Maldives'],
+            ];
+            foreach ($corporates as $i => $corp) {
+                Collaboration::create([
+                    'name' => $corp['name'],
+                    'type' => 'corporate',
+                    'subtitle' => $corp['subtitle'],
+                    'sort_order' => $i + 1,
+                ]);
+            }
+
+            $governments = [
+                ['name' => 'Kementerian Kewangan Malaysia (MOF)', 'subtitle' => 'Kementerian'],
+                ['name' => 'Kementerian Belia & Sukan (KBS)', 'subtitle' => 'Kementerian'],
+                ['name' => 'Kementerian Kemajuan Luar Bandar (KKLW)', 'subtitle' => 'Kementerian'],
+                ['name' => 'MDEC', 'subtitle' => 'Agensi Digital'],
+                ['name' => 'SITEC', 'subtitle' => 'Selangor Tech'],
+                ['name' => 'RISDA', 'subtitle' => 'Agensi'],
+                ['name' => 'MADA', 'subtitle' => 'Agensi'],
+                ['name' => 'KETENGAH', 'subtitle' => 'Agensi'],
+            ];
+            foreach ($governments as $i => $gov) {
+                Collaboration::create([
+                    'name' => $gov['name'],
+                    'type' => 'government',
+                    'subtitle' => $gov['subtitle'],
+                    'sort_order' => $i + 1,
+                ]);
+            }
+        }
+    }
+}
