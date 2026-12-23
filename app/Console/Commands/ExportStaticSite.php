@@ -17,17 +17,29 @@ class ExportStaticSite extends Command
     {
         $prodUrl = rtrim((string) $this->option('url'), '/');
         URL::forceRootUrl($prodUrl);
+        if (str_starts_with($prodUrl, 'https://')) {
+            URL::forceScheme('https');
+        }
 
         /** @var ProfileController $controller */
         $controller = app(ProfileController::class);
         $html = $controller->index()->render();
 
-        // Normalize any localhost URLs to the production domain
+        // Normalize any localhost or http://helmy.my URLs to https production domain
+        $httpProd = preg_replace('/^https:\/\//', 'http://', $prodUrl);
         $html = str_replace(
-            ['http://127.0.0.1:8000', 'http://localhost:8000', 'http://localhost'],
+            ['http://127.0.0.1:8000', 'http://localhost:8000', 'http://localhost', $httpProd],
             $prodUrl,
             $html
         );
+
+        // Append cache-buster to local image/upload paths so Cloudflare/browser never serves a stale 404
+        $version = time();
+        $html = preg_replace(
+            '/src="(\/(?:images|uploads)\/[^"?]+)"/',
+            'src="$1?v=' . $version . '"',
+            $html
+        ) ?? $html;
 
         // Remove the live-only /admin link from static GitHub Pages build so visitors never hit a 404
         $html = preg_replace(
