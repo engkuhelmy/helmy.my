@@ -261,15 +261,6 @@ class DatabaseSeeder extends Seeder
                     'icon' => 'layers',
                     'sort_order' => 5,
                 ],
-                [
-                    'name' => 'Ikan Bakar Sedap Nombor Satu Kuantan',
-                    'category' => 'F&B · Hospitaliti',
-                    'status' => 'Live',
-                    'description' => 'Perniagaan F&B ikonik tepi sungai di Kuantan, Pahang yang menggabungkan pengalaman gastronomi tempatan dengan pemasaran digital moden.',
-                    'url' => null,
-                    'icon' => 'utensils',
-                    'sort_order' => 6,
-                ],
             ];
             foreach ($projects as $project) {
                 Project::create($project);
@@ -279,39 +270,41 @@ class DatabaseSeeder extends Seeder
         // Collaborations
         if (Collaboration::count() === 0) {
             $corporates = [
-                ['name' => 'Google Malaysia', 'subtitle' => 'Tech Partner'],
-                ['name' => 'Google Asia Pacific (APEC)', 'subtitle' => 'Regional'],
-                ['name' => 'Facebook Malaysia', 'subtitle' => 'Digital Ecosystem'],
-                ['name' => 'Shopee Malaysia', 'subtitle' => 'E-Commerce'],
-                ['name' => 'Mudah.my', 'subtitle' => 'Marketplace'],
-                ['name' => 'Rocket Internet', 'subtitle' => 'Germany'],
-                ['name' => 'iTrain Asia Sdn Bhd', 'subtitle' => 'Tech Training'],
-                ['name' => 'Besedo Sdn Bhd', 'subtitle' => 'Malta & Maldives'],
+                ['name' => 'Google Malaysia', 'subtitle' => 'Tech Partner', 'logo_path' => '/images/logos/google.svg'],
+                ['name' => 'Google Asia Pacific (APEC)', 'subtitle' => 'Regional', 'logo_path' => '/images/logos/google.svg'],
+                ['name' => 'Facebook / Meta Malaysia', 'subtitle' => 'Digital Ecosystem', 'logo_path' => '/images/logos/meta.svg'],
+                ['name' => 'Shopee Malaysia', 'subtitle' => 'E-Commerce', 'logo_path' => '/images/logos/shopee.svg'],
+                ['name' => 'Mudah.my', 'subtitle' => 'Marketplace', 'logo_path' => null],
+                ['name' => 'Rocket Internet', 'subtitle' => 'Germany', 'logo_path' => null],
+                ['name' => 'iTrain Asia Sdn Bhd', 'subtitle' => 'Tech Training', 'logo_path' => '/images/logos/itrain-asia.png'],
+                ['name' => 'Besedo Sdn Bhd', 'subtitle' => 'Malta & Maldives', 'logo_path' => null],
             ];
             foreach ($corporates as $i => $corp) {
                 Collaboration::create([
                     'name' => $corp['name'],
                     'type' => 'corporate',
                     'subtitle' => $corp['subtitle'],
+                    'logo_path' => $corp['logo_path'],
                     'sort_order' => $i + 1,
                 ]);
             }
 
             $governments = [
-                ['name' => 'Kementerian Kewangan Malaysia (MOF)', 'subtitle' => 'Kementerian'],
-                ['name' => 'Kementerian Belia & Sukan (KBS)', 'subtitle' => 'Kementerian'],
-                ['name' => 'Kementerian Kemajuan Luar Bandar (KKLW)', 'subtitle' => 'Kementerian'],
-                ['name' => 'MDEC', 'subtitle' => 'Agensi Digital'],
-                ['name' => 'SITEC', 'subtitle' => 'Selangor Tech'],
-                ['name' => 'RISDA', 'subtitle' => 'Agensi'],
-                ['name' => 'MADA', 'subtitle' => 'Agensi'],
-                ['name' => 'KETENGAH', 'subtitle' => 'Agensi'],
+                ['name' => 'Kementerian Kewangan Malaysia (MOF)', 'subtitle' => 'Kementerian', 'logo_path' => '/images/logos/mof.svg'],
+                ['name' => 'Kementerian Belia & Sukan (KBS)', 'subtitle' => 'Kementerian', 'logo_path' => '/images/logos/kbs.png'],
+                ['name' => 'Kementerian Kemajuan Luar Bandar (KKLW)', 'subtitle' => 'Kementerian', 'logo_path' => '/images/logos/kklw.png'],
+                ['name' => 'MDEC', 'subtitle' => 'Agensi Digital', 'logo_path' => '/images/logos/mdec.png'],
+                ['name' => 'SITEC', 'subtitle' => 'Selangor Tech', 'logo_path' => '/images/logos/sitec.png'],
+                ['name' => 'RISDA', 'subtitle' => 'Agensi', 'logo_path' => '/images/logos/risda.svg'],
+                ['name' => 'MADA', 'subtitle' => 'Agensi', 'logo_path' => '/images/logos/mada.png'],
+                ['name' => 'KETENGAH', 'subtitle' => 'Agensi', 'logo_path' => '/images/logos/ketengah.png'],
             ];
             foreach ($governments as $i => $gov) {
                 Collaboration::create([
                     'name' => $gov['name'],
                     'type' => 'government',
                     'subtitle' => $gov['subtitle'],
+                    'logo_path' => $gov['logo_path'],
                     'sort_order' => $i + 1,
                 ]);
             }

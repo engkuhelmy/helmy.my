@@ -701,18 +701,23 @@
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                     @foreach($corporateCollabs as $corp)
-                        <div class="border border-[#E5E5EA] bg-[#FAFAFB] hover:bg-[#0A0A0A] hover:text-white hover:border-[#0A0A0A] transition p-5 flex flex-col justify-between min-h-[104px] group">
+                        <div class="border border-[#E5E5EA] bg-white hover:border-[#0A0A0A] hover:shadow-[0_10px_30px_rgba(0,0,0,0.06)] transition p-5 flex flex-col justify-between min-h-[126px] group">
                             @if($corp->logo_path)
-                                <img src="{{ $corp->logo_path }}" alt="{{ $corp->name }}" class="h-8 object-contain object-left grayscale group-hover:invert transition mb-3">
+                                <div class="h-11 flex items-center mb-4">
+                                    <img src="{{ $corp->logo_path }}" alt="{{ $corp->name }}" loading="lazy"
+                                         class="max-h-10 max-w-[140px] w-auto object-contain object-left transition group-hover:scale-[1.03]">
+                                </div>
                             @else
-                                <div class="w-6 h-[1.5px] bg-[#C0C0C0] group-hover:bg-white mb-4 transition"></div>
+                                <div class="h-11 flex items-center mb-4">
+                                    <div class="w-7 h-[1.5px] bg-[#C0C0C0] group-hover:bg-[#0A0A0A] transition"></div>
+                                </div>
                             @endif
                             <div>
-                                <div class="text-xs sm:text-[13.5px] font-bold leading-snug tracking-tight">
+                                <div class="text-xs sm:text-[13px] font-bold leading-snug tracking-tight text-[#0A0A0A]">
                                     {{ $corp->name }}
                                 </div>
                                 @if($corp->subtitle)
-                                    <div class="font-mono text-[10px] text-[#8E8E93] group-hover:text-white/60 mt-1">
+                                    <div class="font-mono text-[10px] text-[#8E8E93] mt-1">
                                         {{ $corp->subtitle }}
                                     </div>
                                 @endif
@@ -732,18 +737,23 @@
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                     @foreach($governmentCollabs as $gov)
-                        <div class="border border-[#E5E5EA] bg-[#FAFAFB] hover:bg-[#0A0A0A] hover:text-white hover:border-[#0A0A0A] transition p-5 flex flex-col justify-between min-h-[104px] group">
+                        <div class="border border-[#E5E5EA] bg-white hover:border-[#0A0A0A] hover:shadow-[0_10px_30px_rgba(0,0,0,0.06)] transition p-5 flex flex-col justify-between min-h-[126px] group">
                             @if($gov->logo_path)
-                                <img src="{{ $gov->logo_path }}" alt="{{ $gov->name }}" class="h-8 object-contain object-left grayscale group-hover:invert transition mb-3">
+                                <div class="h-11 flex items-center mb-4">
+                                    <img src="{{ $gov->logo_path }}" alt="{{ $gov->name }}" loading="lazy"
+                                         class="max-h-10 max-w-[155px] w-auto object-contain object-left transition group-hover:scale-[1.03]">
+                                </div>
                             @else
-                                <div class="w-6 h-[1.5px] bg-[#C0C0C0] group-hover:bg-white mb-4 transition"></div>
+                                <div class="h-11 flex items-center mb-4">
+                                    <div class="w-7 h-[1.5px] bg-[#C0C0C0] group-hover:bg-[#0A0A0A] transition"></div>
+                                </div>
                             @endif
                             <div>
-                                <div class="text-xs sm:text-[13.5px] font-bold leading-snug tracking-tight">
+                                <div class="text-xs sm:text-[13px] font-bold leading-snug tracking-tight text-[#0A0A0A]">
                                     {{ $gov->name }}
                                 </div>
                                 @if($gov->subtitle)
-                                    <div class="font-mono text-[10px] text-[#8E8E93] group-hover:text-white/60 mt-1">
+                                    <div class="font-mono text-[10px] text-[#8E8E93] mt-1">
                                         {{ $gov->subtitle }}
                                     </div>
                                 @endif
