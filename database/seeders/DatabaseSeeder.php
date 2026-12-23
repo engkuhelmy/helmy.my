@@ -46,8 +46,8 @@ class DatabaseSeeder extends Seeder
             ['key' => 'full_name', 'value' => 'Engku Anwar Hilmi', 'group' => 'hero'],
             ['key' => 'nickname', 'value' => 'Pak Engku', 'group' => 'hero'],
             ['key' => 'eyebrow', 'value' => 'Kuala Lumpur, Malaysia · Pengasas EA Group Company', 'group' => 'hero'],
-            ['key' => 'tagline', 'value' => 'AI Trainer, Digital Marketing Mentor & Tech Builder', 'group' => 'hero'],
-            ['key' => 'hero_summary', 'value' => 'Membantu usahawan, pencipta kandungan, dan organisasi menguasai pemasaran digital berasaskan data, e-dagang, dan automasi AI.', 'group' => 'hero'],
+            ['key' => 'tagline', 'value' => 'Pakar & Trainer AI Praktikal Malaysia · AI Agent & Vibe Coding', 'group' => 'hero'],
+            ['key' => 'hero_summary', 'value' => 'Engku Helmy (Pak Engku AI) ialah Trainer AI Malaysia, pereka kurikulum latihan, dan pembangun sistem AI Agent serta web app tanpa asas coding (Vibe Coding) berpangkalan di Kuala Lumpur — pengasas di sebalik ekosistem KelasAI.my, KerjaAI.my, Filemai.my, Karya Tech, Stark Industri & Wayne Enterprise.', 'group' => 'hero'],
             ['key' => 'hero_cta_primary', 'value' => 'Hubungi Saya', 'group' => 'hero'],
             ['key' => 'hero_cta_secondary', 'value' => 'Lihat Portfolio', 'group' => 'hero'],
             ['key' => 'hero_portrait', 'value' => '/images/portrait-helmy.jpg', 'group' => 'media'],
@@ -85,9 +85,9 @@ class DatabaseSeeder extends Seeder
             ['key' => 'footer_copyright', 'value' => '© Engku Helmy. All rights reserved.', 'group' => 'contact'],
 
             // SEO
-            ['key' => 'seo_title', 'value' => 'Engku Helmy (Pak Engku) — AI Trainer, Digital Marketing Mentor & Tech Builder', 'group' => 'seo'],
-            ['key' => 'seo_description', 'value' => 'Profil rasmi Engku Helmy (Engku Anwar Hilmi), Pengasas EA Group Company. AI Trainer, Digital Marketing Mentor & Tech Builder membantu usahawan dan organisasi menguasai pemasaran berasaskan data, e-dagang dan automasi AI.', 'group' => 'seo'],
-            ['key' => 'seo_keywords', 'value' => 'Engku Helmy, Pak Engku, Engku Anwar Hilmi, AI Trainer Malaysia, Digital Marketing Mentor, EA Group Company, KelasAI.my, Filemai.my, KerjaAI.my', 'group' => 'seo'],
+            ['key' => 'seo_title', 'value' => 'Engku Helmy (Pak Engku AI) — Pakar & Trainer AI Malaysia | AI Agent & Vibe Coding', 'group' => 'seo'],
+            ['key' => 'seo_description', 'value' => 'Engku Helmy (Pak Engku AI) ialah Trainer AI Malaysia, pembangun sistem AI Agent & web app, serta pengasas ekosistem KelasAI.my, Karya Tech & EA Academy. Latihan AI korporat, HRDC & praktikal.', 'group' => 'seo'],
+            ['key' => 'seo_keywords', 'value' => 'Engku Helmy, Pak Engku AI, Trainer AI Malaysia, Vibe Coding Malaysia, AI Agent Malaysia, Latihan AI Korporat HRDC, EA Group Company, KelasAI.my, KerjaAI.my, Filemai.my, Karya Tech, Stark Industri, Wayne Enterprise', 'group' => 'seo'],
         ];
 
         foreach ($settings as $item) {
@@ -253,13 +253,40 @@ class DatabaseSeeder extends Seeder
                     'sort_order' => 4,
                 ],
                 [
-                    'name' => 'EA Academy & Training · Karya Tech',
-                    'category' => 'Latihan & Komuniti Tech',
+                    'name' => 'EA Academy & Training',
+                    'category' => 'Latihan Korporat & Kurikulum AI',
                     'status' => 'Active',
-                    'description' => 'Inisiatif latihan korporat, pembangunan kurikulum AI, pemerkasaan pencipta digital, dan komuniti teknologi tempatan.',
+                    'description' => 'Latihan praktikal AI, bengkel teknologi HRDC, pembangunan modul latihan Vibe Coding, dan pemerkasaan bakat organisasi di Malaysia.',
                     'url' => null,
-                    'icon' => 'layers',
+                    'icon' => 'book-open',
                     'sort_order' => 5,
+                ],
+                [
+                    'name' => 'Karya Tech',
+                    'category' => 'Komuniti Teknologi & Hackathon',
+                    'status' => 'Active',
+                    'description' => 'Komuniti teknologi, hackathon, bengkel praktikal, dan jaringan pembina produk digital Malaysia.',
+                    'url' => null,
+                    'icon' => 'users',
+                    'sort_order' => 6,
+                ],
+                [
+                    'name' => 'Stark Industri',
+                    'category' => 'AI Agents & Agentic AI',
+                    'status' => 'Active',
+                    'description' => 'Projek fokus kepada pembangunan AI Agents, sistem multi-agent, dan automasi aliran kerja Agentic AI untuk perniagaan.',
+                    'url' => null,
+                    'icon' => 'bot',
+                    'sort_order' => 7,
+                ],
+                [
+                    'name' => 'Wayne Enterprise',
+                    'category' => 'Internet of Things (IoT)',
+                    'status' => 'Active',
+                    'description' => 'Inisiatif teknologi berfokuskan Internet of Things (IoT), integrasi peranti pintar, dan automasi operasi.',
+                    'url' => null,
+                    'icon' => 'cpu',
+                    'sort_order' => 8,
                 ],
             ];
             foreach ($projects as $project) {

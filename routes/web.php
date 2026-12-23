@@ -2,11 +2,16 @@
 
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminCmsController;
+use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
-// Public Profile Page
+// Public Profile & GEO Content Hub
 Route::get('/', [ProfileController::class, 'index'])->name('home');
+Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
+Route::get('/articles/{slug}', [ArticleController::class, 'show'])->name('articles.show');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Admin Authentication
 Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('login');

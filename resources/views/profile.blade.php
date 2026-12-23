@@ -6,52 +6,125 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     {{-- SEO & Shareable Link Metadata --}}
-    <title>{{ $settings['seo_title'] ?? 'Engku Helmy — AI Trainer, Digital Marketing Mentor & Tech Builder' }}</title>
-    <meta name="description" content="{{ $settings['seo_description'] ?? '' }}">
+    @php
+        $seoTitle = $settings['seo_title'] ?? 'Engku Helmy (Pak Engku AI) — Pakar & Trainer AI Malaysia | AI Agent & Vibe Coding';
+        $seoDesc = $settings['seo_description'] ?? 'Engku Helmy (Pak Engku AI) ialah Trainer AI Malaysia, pembangun sistem AI Agent & web app, serta pengasas ekosistem KelasAI.my, Karya Tech & EA Academy. Latihan AI korporat, HRDC & praktikal.';
+        $canonicalUrl = 'https://helmy.my/';
+        $ogImage = 'https://helmy.my' . ($settings['hero_portrait'] ?? '/images/portrait-helmy.jpg');
+
+        $faqs = [
+            [
+                'q' => 'Siapakah Engku Helmy (Pak Engku AI)?',
+                'a' => 'Engku Helmy (juga dikenali sebagai Pak Engku AI) ialah seorang Trainer AI, pereka kurikulum latihan, dan pembangun aplikasi web serta AI Agent di Malaysia. Beliau mengasaskan pelbagai platform teknologi tempatan termasuk KelasAI.my, KerjaAI.my, Filemai.my, EA Academy & Training, dan komuniti Karya Tech.',
+            ],
+            [
+                'q' => 'Apakah jenis latihan AI yang ditawarkan oleh Engku Helmy di Malaysia?',
+                'a' => 'Beliau mengendalikan bengkel dan latihan praktikal termasuk penggunaan AI untuk produktiviti korporat, Vibe Coding (bina web dan aplikasi tanpa asas coding), pembangunan AI Agent dan automasi kerja, serta produksi kandungan digital dan podcast.',
+            ],
+            [
+                'q' => 'Adakah latihan AI ini sesuai untuk peserta tanpa latar belakang IT atau coding?',
+                'a' => 'Ya. Modul latihan yang direka oleh Engku Helmy memfokuskan pendekatan praktikal langkah demi langkah supaya peserta non-coder, usahawan, staf korporat, dan pencipta kandungan dapat terus membina hasil sebenar semasa bengkel.',
+            ],
+            [
+                'q' => 'Bagaimana cara menjemput Engku Helmy untuk latihan korporat, universiti, atau bengkel AI?',
+                'a' => 'Organisasi, agensi, atau institusi pendidikan boleh menghubungi pasukan Engku Helmy melalui saluran rasmi yang tersenarai di laman web https://helmy.my/ untuk perbincangan modul dan jadual latihan.',
+            ],
+        ];
+
+        $sameAs = array_values(array_filter([
+            $settings['linkedin_url'] ?? null,
+            $settings['tiktok_url'] ?? null,
+            $settings['github_url'] ?? null,
+        ]));
+
+        $schemaGraph = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'WebSite',
+                    '@id' => 'https://helmy.my/#website',
+                    'url' => 'https://helmy.my/',
+                    'name' => 'Engku Helmy — Pak Engku AI',
+                    'description' => 'Laman rasmi Engku Helmy (Pak Engku AI), Pakar & Trainer AI Malaysia.',
+                    'inLanguage' => ['ms-MY', 'en-MY'],
+                ],
+                [
+                    '@type' => 'Person',
+                    '@id' => 'https://helmy.my/#person',
+                    'name' => $settings['display_name'] ?? 'Engku Helmy',
+                    'alternateName' => ['Engku Anwar Hilmi', 'Pak Engku', 'Pak Engku AI'],
+                    'url' => 'https://helmy.my/',
+                    'image' => $ogImage,
+                    'email' => !empty($settings['email']) ? 'mailto:' . $settings['email'] : null,
+                    'jobTitle' => 'AI Trainer, Curriculum Designer & Tech Founder',
+                    'description' => 'Pakar dan Trainer AI Malaysia yang memfokuskan latihan AI praktikal, Vibe Coding untuk non-coder, pembangunan AI Agent, dan ekosistem produk digital.',
+                    'address' => [
+                        '@type' => 'PostalAddress',
+                        'addressLocality' => 'Kuala Lumpur',
+                        'addressCountry' => 'MY',
+                    ],
+                    'knowsAbout' => [
+                        'Artificial Intelligence Training',
+                        'Generative AI',
+                        'AI Agents',
+                        'Agentic AI',
+                        'Vibe Coding',
+                        'No-Code and Low-Code Web Development',
+                        'Workflow Automation',
+                        'Digital Content Creation',
+                        'Podcast Production',
+                    ],
+                    'affiliation' => [
+                        ['@type' => 'Organization', 'name' => 'EA Academy & Training'],
+                        ['@type' => 'Organization', 'name' => 'EA Clouds Technology'],
+                        ['@type' => 'Organization', 'name' => 'Karya Tech'],
+                        ['@type' => 'Organization', 'name' => 'KelasAI.my', 'url' => 'https://kelasai.my'],
+                        ['@type' => 'Organization', 'name' => 'KerjaAI.my', 'url' => 'https://kerjaai.my'],
+                        ['@type' => 'Organization', 'name' => 'Filemai.my', 'url' => 'https://filemai.my'],
+                        ['@type' => 'Organization', 'name' => 'Stark Industri'],
+                        ['@type' => 'Organization', 'name' => 'Wayne Enterprise'],
+                    ],
+                    'sameAs' => $sameAs,
+                ],
+                [
+                    '@type' => 'FAQPage',
+                    '@id' => 'https://helmy.my/#faq',
+                    'mainEntity' => array_map(fn ($item) => [
+                        '@type' => 'Question',
+                        'name' => $item['q'],
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => $item['a'],
+                        ],
+                    ], $faqs),
+                ],
+            ],
+        ];
+    @endphp
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDesc }}">
     <meta name="keywords" content="{{ $settings['seo_keywords'] ?? '' }}">
-    <link rel="canonical" href="{{ url('/') }}">
+    <meta name="author" content="Engku Helmy (Pak Engku AI)">
+    <link rel="canonical" href="{{ $canonicalUrl }}" />
 
     {{-- Open Graph / Social Share Preview --}}
     <meta property="og:type" content="profile">
-    <meta property="og:url" content="{{ url('/') }}">
-    <meta property="og:title" content="{{ $settings['seo_title'] ?? 'Engku Helmy' }}">
-    <meta property="og:description" content="{{ $settings['seo_description'] ?? '' }}">
-    <meta property="og:image" content="{{ url($settings['hero_portrait'] ?? '/images/portrait-helmy.jpg') }}">
+    <meta property="og:site_name" content="Engku Helmy — Pak Engku AI">
+    <meta property="og:locale" content="ms_MY">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDesc }}">
+    <meta property="og:image" content="{{ $ogImage }}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $settings['seo_title'] ?? 'Engku Helmy' }}">
-    <meta name="twitter:description" content="{{ $settings['seo_description'] ?? '' }}">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDesc }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
 
     {{-- Inline SVG Favicon (Monogram EH) --}}
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230A0A0A'/%3E%3Crect x='4' y='4' width='56' height='56' fill='none' stroke='%23C0C0C0' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' fill='%23FFFFFF' font-family='sans-serif' font-weight='800' font-size='26'%3EEH%3C/text%3E%3C/svg%3E">
 
-    {{-- Schema.org Structured Data --}}
-    @php
-        $schemaData = [
-            '@context' => 'https://schema.org',
-            '@type' => 'Person',
-            'name' => $settings['display_name'] ?? 'Engku Helmy',
-            'alternateName' => array_values(array_filter([$settings['full_name'] ?? null, $settings['nickname'] ?? null])),
-            'url' => url('/'),
-            'email' => !empty($settings['email']) ? 'mailto:' . $settings['email'] : null,
-            'jobTitle' => $settings['tagline'] ?? 'AI Trainer, Digital Marketing Mentor & Tech Builder',
-            'description' => $settings['seo_description'] ?? '',
-            'worksFor' => [
-                '@type' => 'Organization',
-                'name' => 'EA Group Company',
-            ],
-            'address' => [
-                '@type' => 'PostalAddress',
-                'addressLocality' => 'Kuala Lumpur',
-                'addressCountry' => 'MY',
-            ],
-            'sameAs' => array_values(array_filter([
-                $settings['github_url'] ?? null,
-                $settings['tiktok_url'] ?? null,
-                $settings['linkedin_url'] ?? null,
-            ])),
-        ];
-    @endphp
-    <script type="application/ld+json">{!! json_encode($schemaData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    {{-- Schema.org @graph Structured Data (WebSite + Person + FAQPage) --}}
+    <script type="application/ld+json">{!! json_encode($schemaGraph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 
     {{-- Google Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -231,6 +304,8 @@
                 <li><a href="#kepakaran" class="hover:text-white transition pb-1">Kepakaran</a></li>
                 <li><a href="#projek" class="hover:text-white transition pb-1">Ekosistem</a></li>
                 <li><a href="#kolaborasi" class="hover:text-white transition pb-1">Kolaborasi</a></li>
+                <li><a href="#faq" class="hover:text-white transition pb-1">FAQ</a></li>
+                <li><a href="/articles" class="hover:text-white transition pb-1">Artikel</a></li>
                 <li>
                     <a href="#hubungi" class="px-4 py-2 border border-white/40 hover:bg-white hover:text-black transition text-[12px] font-semibold tracking-wider uppercase">
                         {{ $settings['hero_cta_primary'] ?? 'Hubungi Saya' }}
@@ -262,6 +337,8 @@
                 <a href="#kepakaran" class="mobile-nav-link hover:text-[#C0C0C0]">Kepakaran &amp; Peranan</a>
                 <a href="#projek" class="mobile-nav-link hover:text-[#C0C0C0]">Ekosistem &amp; Projek</a>
                 <a href="#kolaborasi" class="mobile-nav-link hover:text-[#C0C0C0]">Kolaborasi</a>
+                <a href="#faq" class="mobile-nav-link hover:text-[#C0C0C0]">Soalan Lazim (FAQ)</a>
+                <a href="/articles" class="mobile-nav-link hover:text-[#C0C0C0]">Artikel &amp; Panduan AI</a>
                 <a href="#hubungi" class="mobile-nav-link text-[#C0C0C0]">Hubungi Saya</a>
             </div>
             <div class="border-t border-white/15 pt-5 flex items-center justify-between text-xs font-mono text-white/50">
@@ -316,23 +393,23 @@
                     {{ $settings['eyebrow'] ?? 'Kuala Lumpur, Malaysia · Pengasas EA Group Company' }}
                 </p>
 
-                <h1 class="text-2xl sm:text-4xl lg:text-[42px] font-extrabold leading-[1.12] tracking-[-0.03em] text-white mb-2">
+                <h1 class="text-2xl sm:text-3xl lg:text-[36px] font-extrabold leading-[1.15] tracking-[-0.03em] text-white mb-2">
                     <span data-inline-key="display_name">{{ $settings['display_name'] ?? 'Engku Helmy' }}</span>
-                    <span class="block text-sm sm:text-base font-normal text-white/60 tracking-normal mt-1.5"
-                          data-inline-key="full_name">
-                        ({{ $settings['full_name'] ?? 'Engku Anwar Hilmi' }})
+                    <span class="text-[#C0C0C0]">(Pak Engku AI)</span>
+                    <span class="block text-base sm:text-lg lg:text-xl font-semibold text-white/90 tracking-tight mt-1">
+                        Pakar &amp; Trainer AI Praktikal Malaysia
                     </span>
                 </h1>
 
-                {{-- Dynamic Slide Quote Block (exact placement as reference quote) --}}
-                <div class="mt-5 lg:mt-7 pt-5 border-t border-white/15 max-w-lg">
-                    <h2 id="hero-slide-quote" class="text-lg sm:text-xl font-bold leading-snug text-white mb-2.5"
+                {{-- Direct-Answer GEO Hero Summary (Quotable by AI & Search Engines) --}}
+                <div class="mt-4 lg:mt-5 pt-4 border-t border-white/15 max-w-lg">
+                    <h2 id="hero-slide-quote" class="text-sm sm:text-base font-bold leading-snug text-[#C0C0C0] mb-2"
                         data-inline-key="tagline">
                         {{ $slides->first()->quote ?? ($settings['tagline'] ?? 'AI Trainer, Digital Marketing Mentor & Tech Builder') }}
                     </h2>
-                    <p id="hero-slide-desc" class="text-xs sm:text-sm leading-relaxed text-white/75 mb-6"
+                    <p id="hero-slide-desc" class="text-xs sm:text-[13.5px] leading-relaxed text-white/80 mb-5"
                        data-inline-key="hero_summary">
-                        {{ $slides->first()->description ?? ($settings['hero_summary'] ?? '') }}
+                        {{ $settings['hero_summary'] ?? ($slides->first()->description ?? '') }}
                     </p>
 
                     <div class="flex flex-wrap items-center gap-3 sm:gap-4">
@@ -759,6 +836,51 @@
                                 @endif
                             </div>
                         </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- =====================================================================
+         6B. SOALAN LAZIM (FAQ) — GEO / FAQPage STRUCTURED SECTION
+       ===================================================================== --}}
+    <section id="faq" class="bg-[#FAFAFB] text-[#0A0A0A] border-t border-[#E5E5EA] py-20 lg:py-24">
+        <div class="max-w-[1180px] mx-auto px-5 sm:px-10 lg:px-12">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                <div class="lg:col-span-4">
+                    <div class="inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#6E6E73] mb-3">
+                        <span class="w-6 h-[1px]" style="background: var(--accent-line);"></span>
+                        <span>Jawapan Pantas</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#0A0A0A]">
+                        Soalan Lazim (FAQ)
+                    </h2>
+                    <p class="text-sm text-[#52525B] mt-3 leading-relaxed">
+                        Maklumat ringkas mengenai latar belakang Engku Helmy (Pak Engku AI), modul latihan AI praktikal, dan tempahan bengkel korporat di Malaysia.
+                    </p>
+                    <a href="/articles"
+                       class="mt-6 inline-flex items-center gap-2 px-4 py-2.5 border border-[#0A0A0A] text-xs font-bold uppercase tracking-wider text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white transition">
+                        <span>Baca Panduan &amp; Artikel AI</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+
+                <div class="lg:col-span-8 space-y-3">
+                    @foreach($faqs as $idx => $faq)
+                        <details class="group bg-white border border-[#E5E5EA] open:border-[#0A0A0A] transition" @if($idx === 0) open @endif>
+                            <summary class="list-none cursor-pointer p-5 sm:p-6 flex items-center justify-between gap-4">
+                                <span class="text-sm sm:text-[15px] font-bold text-[#0A0A0A] leading-snug">
+                                    {{ $faq['q'] }}
+                                </span>
+                                <span class="w-7 h-7 shrink-0 border border-[#E5E5EA] flex items-center justify-center text-[#52525B] group-open:bg-[#0A0A0A] group-open:text-white group-open:border-[#0A0A0A] transition">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5 group-open:rotate-45 transition-transform"></i>
+                                </span>
+                            </summary>
+                            <div class="px-5 sm:px-6 pb-6 pt-0 text-[13.5px] sm:text-sm leading-relaxed text-[#52525B] border-t border-[#F4F4F5]">
+                                <p class="pt-4">{{ $faq['a'] }}</p>
+                            </div>
+                        </details>
                     @endforeach
                 </div>
             </div>

@@ -121,4 +121,51 @@ class ProfileCmsTest extends TestCase
 
         $this->assertDatabaseMissing('projects', ['id' => $project->id]);
     }
+
+    public function test_seo_geo_endpoints_and_structured_data_are_valid(): void
+    {
+        // Homepage JSON-LD & GEO content
+        $home = $this->get('/');
+        $home->assertStatus(200)
+            ->assertSee('Pakar &amp; Trainer AI Praktikal Malaysia', false)
+            ->assertSee('Stark Industri')
+            ->assertSee('Wayne Enterprise')
+            ->assertSee('Karya Tech')
+            ->assertSee('Soalan Lazim (FAQ)')
+            ->assertSee('rel="canonical" href="https://helmy.my/"', false);
+
+        preg_match('/<script type="application\/ld\+json">(.*?)<\/script>/s', $home->getContent(), $matches);
+        $this->assertNotEmpty($matches[1] ?? '');
+        $decoded = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+        $types = array_column($decoded['@graph'], '@type');
+        $this->assertEquals(['WebSite', 'Person', 'FAQPage'], $types);
+
+        // Sitemap XML
+        $sitemap = $this->get('/sitemap.xml');
+        $sitemap->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee('https://helmy.my/')
+            ->assertSee('https://helmy.my/articles')
+            ->assertSee('https://helmy.my/articles/panduan-pilih-trainer-ai-malaysia')
+            ->assertSee('https://helmy.my/articles/apa-itu-vibe-coding-malaysia')
+            ->assertDontSee('modul-latihan-ai-korporat-malaysia');
+
+        $xml = simplexml_load_string($sitemap->getContent());
+        $this->assertNotFalse($xml);
+
+        // Articles hub & published articles
+        $this->get('/articles')->assertStatus(200)->assertSee('Artikel &amp; Panduan Praktikal AI Malaysia', false);
+        $this->get('/articles/panduan-pilih-trainer-ai-malaysia')->assertStatus(200)->assertSee('TL;DR');
+        $this->get('/articles/apa-itu-vibe-coding-malaysia')->assertStatus(200)->assertSee('Vibe Coding');
+
+        // Static crawler files exist & clean
+        $robots = file_get_contents(public_path('robots.txt'));
+        $this->assertStringContainsString('GPTBot', $robots);
+        $this->assertStringContainsString('PerplexityBot', $robots);
+        $this->assertStringContainsString('https://helmy.my/sitemap.xml', $robots);
+
+        $llms = file_get_contents(public_path('llms.txt'));
+        $this->assertStringContainsString('Engku Helmy (Pak Engku AI)', $llms);
+        $this->assertStringNotContainsString('INSERT_', $llms);
+    }
 }

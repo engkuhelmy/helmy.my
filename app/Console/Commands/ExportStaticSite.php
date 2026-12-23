@@ -2,7 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SitemapController;
+use App\Support\ArticleRepository;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\URL;
@@ -11,7 +14,7 @@ class ExportStaticSite extends Command
 {
     protected $signature = 'site:export {--url=https://helmy.my : Production canonical URL}';
 
-    protected $description = 'Export the rendered Laravel profile page as a static index.html for GitHub Pages';
+    protected $description = 'Export the rendered Laravel profile, articles, sitemap, robots.txt, and llms.txt for GitHub Pages';
 
     public function handle(): int
     {
@@ -21,45 +24,52 @@ class ExportStaticSite extends Command
             URL::forceScheme('https');
         }
 
-        /** @var ProfileController $controller */
-        $controller = app(ProfileController::class);
-        $html = $controller->index()->render();
+        $version = time();
 
-        // Normalize any localhost or http://helmy.my URLs to https production domain
-        $httpProd = preg_replace('/^https:\/\//', 'http://', $prodUrl);
-        $html = str_replace(
-            ['http://127.0.0.1:8000', 'http://localhost:8000', 'http://localhost', $httpProd],
-            $prodUrl,
-            $html
+        // 1. Export Homepage -> index.html
+        /** @var ProfileController $profileController */
+        $profileController = app(ProfileController::class);
+        $homeHtml = $this->normalizeHtml($profileController->index()->render(), $prodUrl, $version, true);
+        File::put(base_path('index.html'), $homeHtml);
+
+        // 2. Export Articles Hub -> articles/index.html + each published article -> articles/{slug}/index.html
+        /** @var ArticleController $articleController */
+        $articleController = app(ArticleController::class);
+        $articlesDir = base_path('articles');
+        File::ensureDirectoryExists($articlesDir);
+        File::put(
+            $articlesDir . DIRECTORY_SEPARATOR . 'index.html',
+            $this->normalizeHtml($articleController->index()->render(), $prodUrl, $version, false)
         );
 
-        // Append cache-buster to local image/upload paths so Cloudflare/browser never serves a stale 404
-        $version = time();
-        $html = preg_replace(
-            '/src="(\/(?:images|uploads)\/[^"?]+)"/',
-            'src="$1?v=' . $version . '"',
-            $html
-        ) ?? $html;
+        foreach (ArticleRepository::published() as $article) {
+            $slugDir = $articlesDir . DIRECTORY_SEPARATOR . $article['slug'];
+            File::ensureDirectoryExists($slugDir);
+            File::put(
+                $slugDir . DIRECTORY_SEPARATOR . 'index.html',
+                $this->normalizeHtml($articleController->show($article['slug'])->render(), $prodUrl, $version, false)
+            );
+        }
 
-        // Remove the live-only /admin link from static GitHub Pages build so visitors never hit a 404
-        $html = preg_replace(
-            '/<a href="[^"]*\/admin"[^>]*>.*?<\/a>/s',
-            '',
-            $html
-        ) ?? $html;
+        // 3. Export sitemap.xml, robots.txt, llms.txt, .nojekyll
+        /** @var SitemapController $sitemapController */
+        $sitemapController = app(SitemapController::class);
+        File::put(base_path('sitemap.xml'), (string) $sitemapController->index()->getContent());
 
-        // Write index.html and .nojekyll at repository root
-        File::put(base_path('index.html'), $html);
+        if (File::exists(public_path('robots.txt'))) {
+            File::copy(public_path('robots.txt'), base_path('robots.txt'));
+        }
+        if (File::exists(public_path('llms.txt'))) {
+            File::copy(public_path('llms.txt'), base_path('llms.txt'));
+        }
         if (! File::exists(base_path('.nojekyll'))) {
             File::put(base_path('.nojekyll'), '');
         }
 
-        // Sync public/images -> images/ (for GitHub Pages root)
+        // 4. Sync public/images -> images/ & public/uploads -> uploads/
         if (File::isDirectory(public_path('images'))) {
             File::copyDirectory(public_path('images'), base_path('images'));
         }
-
-        // Sync public/uploads -> uploads/ (if any uploaded photos/CV exist)
         if (File::isDirectory(public_path('uploads'))) {
             $files = collect(File::allFiles(public_path('uploads')))
                 ->reject(fn ($f) => $f->getFilename() === '.gitkeep');
@@ -68,8 +78,30 @@ class ExportStaticSite extends Command
             }
         }
 
-        $this->info('Exported static index.html, .nojekyll, and assets to repository root for GitHub Pages.');
+        $this->info('Exported index.html, articles/*, sitemap.xml, robots.txt, llms.txt, .nojekyll, and assets for GitHub Pages.');
 
         return self::SUCCESS;
+    }
+
+    private function normalizeHtml(string $html, string $prodUrl, int $version, bool $stripAdminLink): string
+    {
+        $httpProd = preg_replace('/^https:\/\//', 'http://', $prodUrl);
+        $html = str_replace(
+            ['http://127.0.0.1:8000', 'http://localhost:8000', 'http://localhost', $httpProd],
+            $prodUrl,
+            $html
+        );
+
+        $html = preg_replace(
+            '/src="(\/(?:images|uploads)\/[^"?]+)"/',
+            'src="$1?v=' . $version . '"',
+            $html
+        ) ?? $html;
+
+        if ($stripAdminLink) {
+            $html = preg_replace('/<a href="[^"]*\/admin"[^>]*>.*?<\/a>/s', '', $html) ?? $html;
+        }
+
+        return $html;
     }
 }
